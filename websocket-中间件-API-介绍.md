@@ -16,7 +16,7 @@ sdk.socketProxy.on(':new:task/(\\w+)', callback)
 export class View extends React.PureComponent {
 
   componentDidMount() {
-    this.cancelToken = 
+    this.cancelToken =
       sdk.socketProxy.on(`:change:task/${this.props.taskId}`, this.updateTask)
   }
 
@@ -55,7 +55,7 @@ class View extends React.PureComponent {
     this.subs = sdk.socketProxy.fromRefresh(':change:task', 'agile')
       .subscribe(() => /* do side effects */)
   }
-  
+
   componentWillUnmount() {
     this.subs.unsubscribe()
     // 值得注意的是由于请求缓存的存在，我们可能需要持续监听 `refresh` 消息，
