@@ -2,7 +2,7 @@
 
 ## sdk.socketProxy
 
-### method: on
+### method: on()
 
 对于 80% 的场景而言，业务同学都可以使用 `sdk.socketProxy.on(event, callback)` 来尝试解决问题，值得注意的是，该方法会返回一个 cancelToken，用于在页面移除的取消监听行为。而与原先不同的是，新的 socketProxy 支持以下语法: 
 
@@ -38,7 +38,7 @@ export class View extends React.PureComponent {
 }
 ```
 
-### method: publish
+### method: publish()
 结合 rxjs 强大能力，新的 socketProxy 还能提供流式的接口，并且对于多个一样的 pattern, 我们会提供流的复用。
 
 ```javascript
@@ -46,13 +46,13 @@ const task$ = sdk.socketProxy.publish(':change:task')
 const subs = task$.subscribe((change) => console.log(change))
 ```
 
-### method: fromRefresh
+### method: fromRefresh()
 由于业务中时常出现的特殊场景, 我们对于某些有额外需求 `refresh` 事件给出了单独的封装。
 
 ```javascript
 class View extends React.PureComponent {
   componentDidMount() {
-    this.subs = sdk.socketProxy.fromRefresh(':change:task', 'agile')
+    this.subs = sdk.socketProxy.fromRefresh('tasks', 'smartgroup')
       .subscribe(() => /* do side effects */)
   }
 
