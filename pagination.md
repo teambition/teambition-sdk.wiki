@@ -2,11 +2,11 @@
 
 teambition-web 应用目前的后端主要使用了三种分页机制：
 
- 1. url 携带 `page`（第几页，从 1 开始）和 `count`（一页的大小，也就是每一页包含的最大条目数）查询参数，从后端获得对应的条目列表；
- 2. url 携带 `pageToken`（后端接口在上一页请求返回结果中携带的 `nextPageToken` 值，如果是第一页的请求，该值设为 `''`）和 `pageSize`（当前请求页的大小）查询参数，从后端获得一个对象，包含字段： `result`，即条目列表; `nextPageToken`，下一页请求需要携带的 `pageToken` 参数; `totalSize`，目标集合当前整体的条目数量，这个字段并不总是存在，因为有些场景后端无法低成本得到全集大小；
- 3. 与上一种类似，但将分页相关的元信息放到 HTTP headers 里；前端的第一次请求与非分页请求没有差别，不需要携带额外信息，随后，如果要发起额外的分页请求，则在 request headers 里带上上一次后端在 response headers 里携带的 `x-custom-pageToken` 和 `x-custom-size` 字段。
+ 1. url 携带查询参数 `page` - 指定页码（从 1 开始），和 `count` - 指定页长（每一页包含的条目数，最后一页除外）；从后端获得对应的条目列表。
+ 2. url 携带查询参数 `pageToken` - 提示后端上次分页请求的完成状态（即后端接口在上一页请求返回结果中携带的 `nextPageToken` 值；在第一页的请求里，该值设为 `''`），和 `pageSize` - 指定当前请求要拿的条目数上限；从后端获得一个对象，包含字段： `result` - 条目列表，`nextPageToken` - 下一页请求需要携带的 `pageToken` 参数，和 `totalSize` - 目标结果集当前整体的条目数量（这个字段并不总是存在，因为有些场景后端无法低成本得到全集大小）。
+ 3. 与上一种类似，但将分页相关的元信息放到 HTTP headers 里；前端的第一次请求与非分页请求没有差别，不需要携带额外信息；随后，如果要发起额外的分页请求，则在 request headers 里带上上一次后端在 response headers 里携带的 `x-custom-pageToken` 和 `x-custom-size` 字段。
 
-teambition-sdk 目前提供的*第一版*分页接口只支持上边第二种，但在设计时考虑了随后对另外两种（特别是第三种）的支持。
+teambition-sdk 目前提供的 __第一版__ 分页接口只支持上边 __第二种__，但在设计时考虑了随后对另外两种（特别是第三种）的支持。
 
 ## 目前应用代码在对接后端接口时的痛点
 
@@ -61,7 +61,10 @@ const firstPage$ = actions$.ofType('REQUEST_MEMBERS')
 const restPages$ = acitons$.ofType('REQUEST_MEMBERS_LOADMORE')
 
 return firstPage$.switchMap(() => {
-  const initialState = Page.defaultState<MemberSchema>('organization/members', { pageSize: 50 })
+  const initialState = Page.defaultState<MemberSchema>(
+    'organization/members',
+    { pageSize: 50 }
+  )
   return sdkFetch.expandPage(initialState, { loadMore$: restPages$ })
     .map(({ result, hasMore }) => actions.requestMembersSuccess({
       members: result,
@@ -80,7 +83,10 @@ class C extends React.PureComponent {
   private pageState: Page.State<GroupSchema> | undefined
 
   componentDidMount() {
-    this.pageState = Page.defaultState<GroupSchema>('organization/groups', { pageSize: 50 })
+    this.pageState = Page.defaultState<GroupSchema>(
+      'organization/groups',
+      { pageSize: 50 }
+    )
   }
 
   private loadGroupsInPages = () => {
@@ -98,7 +104,7 @@ class C extends React.PureComponent {
     return (
       <>
         <Groups groups={ groups } />
-        { hasMoreGroups ? <DotDotDot onEnter={ this.loadGroupsInPages } /> : <Dot /> }
+        { hasMoreGroups ? <DDDot onEnter={ this.loadGroupsInPages } /> : <Dot /> }
       </>
     )
   }
