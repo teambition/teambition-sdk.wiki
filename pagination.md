@@ -113,5 +113,5 @@ class C extends React.PureComponent {
 
 这里，通过设置 `{ mutate: true }`，每次对 `sdkFetch.expandPage` 的调用在请求完成后都会更新 `this.pageState` 的内部状态。
 
-这个函数还有不少其他 options，详情参考具体定义。
+这个函数还有不少其他 options，详情参考[具体定义](https://github.com/teambition/teambition-sdk/blob/release/src/apis/pagination.ts)。
 
